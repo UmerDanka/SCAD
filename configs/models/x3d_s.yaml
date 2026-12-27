@@ -1,0 +1,17 @@
+name: x3d_s
+display_name: X3D-S
+paradigm: 3D / Efficient CNN
+loader: pytorchvideo_x3d_s
+num_frames: 13
+resolution: [160, 160]
+mean: [0.45, 0.45, 0.45]
+std: [0.225, 0.225, 0.225]
+lr: 1.0e-4
+weight_decay: 0.0001
+micro_batch_size: 16
+grad_accum_steps: 1
+grad_checkpointing: false
+expected_params_m: 3.0
+pooling: adaptive_avgpool_proj_linear
+pretraining: K400 supervised
+deferred: false

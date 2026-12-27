@@ -1,0 +1,54 @@
+# Raw datasets & standardized video caches
+datasets/
+data_v2/scad_h264/
+data_v2/scad_h264_dropped_dups/
+data_v2/accident_clips/
+
+# Results, logs, checkpoints & local manuscript files (never pushed before release)
+runs_v2/
+artifacts_v2/
+logs_v2/
+Paper/
+archive_v1/
+
+# Manuscript-specific plotting script (held privately until paper release)
+analysis/make_figures.py
+
+# Internal cloud orchestration scripts (keep public repo platform-agnostic)
+tools/colab_*.py
+tools/launch_*.py
+tools/remote_*.py
+tools/upload_*.py
+
+# Secrets & credentials
+.env
+.env.*
+
+# Model weights, media & archives
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.mp4
+*.avi
+*.mov
+*.zip
+*.tar
+*.tar.gz
+*.npz
+*.html
+*.log
+
+# Python / environment / IDE artifacts
+third_party/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.tmp
+.DS_Store
+Thumbs.db

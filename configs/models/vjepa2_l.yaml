@@ -1,0 +1,18 @@
+name: vjepa2_l
+display_name: V-JEPA 2-L
+paradigm: Latent-Predictive SSL
+loader: hf_vjepa2
+repo: facebook/vjepa2-vitl-fpc64-256
+num_frames: 16
+resolution: [256, 256]
+mean: [0.485, 0.456, 0.406]
+std: [0.229, 0.224, 0.225]
+lr: 1.0e-5
+weight_decay: 0.05
+micro_batch_size: 4
+grad_accum_steps: 4
+grad_checkpointing: true
+expected_params_m: 304.7
+pooling: mean_tokens_ln_linear
+pretraining: Official V-JEPA 2
+deferred: false

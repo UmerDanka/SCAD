@@ -1,0 +1,19 @@
+name: mvitv2_s
+display_name: MViTv2-S
+paradigm: Hierarchical ViT
+loader: mvitv2_b_k400
+slowfast_cfg: configs/Kinetics/MVITv2_S_16x4.yaml
+url: https://dl.fbaipublicfiles.com/pyslowfast/model_zoo/mvitv2/pysf_video_models/MViTv2_S_16x4_k400_f302660347.pyth
+num_frames: 16
+resolution: [224, 224]
+mean: [0.45, 0.45, 0.45]
+std: [0.225, 0.225, 0.225]
+lr: 5.0e-5
+weight_decay: 0.05
+micro_batch_size: 8
+grad_accum_steps: 2
+grad_checkpointing: false
+expected_params_m: 34.5
+pooling: official_cls_linear
+pretraining: K400 supervised
+deferred: false

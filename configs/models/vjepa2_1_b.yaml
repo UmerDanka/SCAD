@@ -1,0 +1,19 @@
+name: vjepa2_1_b
+display_name: V-JEPA 2.1-B
+paradigm: Latent-Predictive SSL
+loader: vjepa2_hub
+repo: facebookresearch/vjepa2
+entrypoint: vjepa2_1_vit_base_384
+num_frames: 16
+resolution: [384, 384]
+mean: [0.485, 0.456, 0.406]
+std: [0.229, 0.224, 0.225]
+lr: 1.0e-5
+weight_decay: 0.05
+micro_batch_size: 4
+grad_accum_steps: 4
+grad_checkpointing: true
+expected_params_m: 86.8
+pooling: mean_tokens_ln_linear
+pretraining: Official EMA (V-JEPA 2.1)
+deferred: false

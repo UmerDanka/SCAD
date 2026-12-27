@@ -1,0 +1,27 @@
+# Shared Phase 2 / Phase 3 Training & Evaluation Protocol (SAVER v2)
+training:
+  epochs: 25
+  warmup_epochs: 2
+  scheduler: cosine
+  eta_min: 1.0e-6
+  optimizer: adamw
+  betas: [0.9, 0.999]
+  grad_clip_norm: 5.0
+  early_stopping_patience: 7
+  early_stopping_metric: val_macro_f1
+  early_stopping_tiebreak: val_loss
+  effective_batch_size: 16
+  precision: bf16
+  seed: 42
+
+data:
+  decoder: auto          # Uses PyNvVideoCodec NVDEC wherever libnvcuvid is mounted; PyAV CPU on Modal
+  strict_nvdec: false    # Phase 4 latency profiler overrides to decoder=nvdec, strict_nvdec=true
+  temporal_sampling: uniform
+  num_workers: 0   # GPU NVDEC decoding works cleanly in-process without fork/CUDA issues
+  augmentations:
+    hflip_prob: 0.5
+    brightness: 0.15
+    contrast: 0.15
+    saturation: 0.10
+    random_resized_crop: false  # Strictly preserve full spatial scene!

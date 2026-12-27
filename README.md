@@ -1,4 +1,3 @@
-
 # SCAD: Surveillance Curated Accident Dataset
 
 **A curated benchmark for surveillance-based accident recognition.**
@@ -10,23 +9,53 @@ SCAD combines footage from **CADP, SO-TAD, TU-DAT, and UCF-Crime** for binary **
 **Dataset curation and initial benchmarking** (ETASR, June 2026)  
 [From Chaos to Detection: Accident Benchmarking in Surveillance Videos with a Curated Dataset and 3D CNNs](https://doi.org/10.48084/etasr.17024)
 
-**Follow-up video encoder benchmarking study** (In review; target release: early 2027)  
-*A Comparative Study of Pretrained Video Encoders for Surveillance Accident Recognition*  
-Paper link: **Coming soon**.
+**Follow-up video encoder benchmarking study** (In preparation — Paper & full benchmark results coming soon)
 
-### Experimental Scripts for the Follow-up Study
+---
 
-The experimental scripts accompanying the video encoder benchmarking study are available in [`scripts/encoder_benchmark/`](scripts/encoder_benchmark/).
+## Video Encoder Benchmarking Framework (Follow-Up Study — In Preparation)
 
-The scripts are organized according to the study's experimental framework:
+This repository also hosts the unified, config-driven reproducibility codebase for the follow-up video encoder benchmarking study:
 
-- **Stage I: Model Screening** ([`stage1_screening/`](scripts/encoder_benchmark/stage1_screening/)): Initial screening of 37 pretrained configurations across 20 model groups.
-- **Stage II: Latency Profiling** ([`stage2_profiling/`](scripts/encoder_benchmark/stage2_profiling/)): OpenCV and NVIDIA NVDEC file-to-decision latency profiling of 17 shortlisted configurations.
-- **Stage III: Five-Seed Evaluation** ([`stage3_five_seed/`](scripts/encoder_benchmark/stage3_five_seed/)): Training, evaluation, and latency assessment of ten finalist configurations across five random seeds.
-- **External Evaluation** ([`external_evaluation/`](scripts/encoder_benchmark/external_evaluation/)): Complementary experiments involving DAD, CCD, and ACCIDENT-derived surveillance data.
-- **Analysis** ([`analysis/`](scripts/encoder_benchmark/analysis/)): Supporting experimental analysis and evidence extraction.
+- **`configs/models/`**: Locked YAML configurations for 13 end-to-end pretrained 3D video encoders across 6 modeling paradigms (`vjepa2_1_l`, `vjepa2_1_b`, `vjepa2_l`, `internvideo_next_l`, `internvideo_next_b`, `internvideo2_s`, `videomae_v1_l`, `videomae_v2_b`, `videomae_v2_s`, `mvitv2_s`, `videomamba_s`, `slowfast_r50`, `x3d_s`).
+- **`data_v2/manifests/`**: Frozen split manifests for source-grouped 5-fold cross-validation (`scad_5fold.csv`) and external evaluations (`accident_zeroshot.csv`, `dad_splits.csv`, `ccd_splits.csv`).
+- **`src/saver/`**: Shared configuration loader, dataset pipeline, model wrappers, training loop, and hardware-accelerated video decoding utilities.
+- **`tools/`**: Data audit, standardization, deduplication, blind verification dashboard, pre-trained encoder training CLI (`train.py`), and external evaluation scripts.
+- **`analysis/`**: Reproducible latency profiling, bootstrap statistical testing, base-rate analysis, cascade evaluation, and summary scripts.
+- **`tests/`**: Automated pre-flight model sanity checks (`test_models_preflight.py`).
 
-These scripts are provided as **research reference implementations and supporting experimental records** to document the methods employed in the study. They are preserved for methodological transparency and reproducibility reference rather than as a standalone executable package. Execution may require the original experimental environment, datasets, pretrained checkpoints, external model repositories, and associated dependencies.
+> **Pre-Release Note:** Raw video footage is excluded to comply with original dataset licenses. Experimental result tables, logs, trained checkpoints, and manuscript files are intentionally withheld until publication.
+
+### Quickstart (Encoder Benchmarking)
+
+```bash
+# 1. Install environment (Python >= 3.10, CUDA 12.x)
+pip install -r requirements.txt
+
+# 2. Optional: audit, standardize & verify splits
+python tools/audit_scad_raw.py
+python tools/standardize_scad.py
+python tools/dedup_scad.py
+python tools/dedup_accident.py
+python tools/prepare_accident.py
+python tools/dedup_dashcam.py
+
+# 3. Run pre-flight sanity checks across configured encoders
+python tests/test_models_preflight.py
+
+# 4. Train a configured encoder across all 5 source-grouped folds
+python tools/train.py --model <config_name> --folds 0,1,2,3,4 --seed 42
+
+# 5. External evaluation & analysis utilities
+python tools/eval_accident_zeroshot.py --models <model_list>
+python analysis/profile_latency.py
+python analysis/stats_bootstrap.py
+python analysis/base_rate.py
+python analysis/cascade.py
+python analysis/dashcam_summary.py
+```
+
+---
 
 ## Reconstruct SCAD
 
@@ -39,7 +68,7 @@ Some downloads may take time depending on your connection, but we've kept the pr
 ### Clone the Repository
 
 ```powershell
-git clone https://github.com/WhoCares258/SCAD.git
+git clone https://github.com/UmerDanka/SCAD.git
 cd SCAD
 ```
 
@@ -117,17 +146,22 @@ Once downloaded, your cloned repository should look like:
 ```text
 SCAD/
 ├── README.md
-├── scripts/
-│   ├── reconstruct_scad.py
-│   └── encoder_benchmark/
-│       ├── stage1_screening/
-│       ├── stage2_profiling/
-│       ├── stage3_five_seed/
-│       ├── external_evaluation/
-│       └── analysis/
+├── requirements.txt
 ├── manifests/
 │   ├── scad_manifest.csv
 │   └── cadp_include.txt
+├── scripts/
+│   └── reconstruct_scad.py
+├── configs/
+│   ├── base.yaml
+│   └── models/
+├── data_v2/
+│   └── manifests/
+├── src/
+│   └── saver/
+├── tools/
+├── analysis/
+├── tests/
 ├── Positive_Vidoes/           # TU-DAT
 │   ├── v14.mov
 │   └── ...
