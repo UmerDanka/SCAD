@@ -9,11 +9,11 @@ SCAD combines footage from **CADP, SO-TAD, TU-DAT, and UCF-Crime** for binary **
 **Dataset curation and initial benchmarking** (ETASR, June 2026)  
 [From Chaos to Detection: Accident Benchmarking in Surveillance Videos with a Curated Dataset and 3D CNNs](https://doi.org/10.48084/etasr.17024)
 
-**Follow-up video encoder benchmarking study** (In preparation — Paper & full benchmark results coming soon)
+**SAVER** · Manuscript under internal expert review before journal submission.
 
 ---
 
-## Video Encoder Benchmarking Framework (Follow-Up Study — In Preparation)
+## SAVER Video Encoder Benchmarking Framework
 
 This repository also hosts the unified, config-driven reproducibility codebase for the follow-up video encoder benchmarking study:
 
