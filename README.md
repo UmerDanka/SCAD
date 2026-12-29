@@ -4,7 +4,7 @@
 
 SCAD combines footage from **CADP, SO-TAD, TU-DAT, and UCF-Crime** for binary **normal vs. accident/anomalous** video classification. The audited release contains **1,084 four-second clips** (555 accident, 529 normal) across **501 independent source groups**, encoded at **30 FPS (120 frames)** in **H.264 High@L5.1** for reliable hardware decoding.
 
-*(The initial ETASR 2026 release contained 1,122 balanced clips on fixed 778/112/232 splits. Blind verification removed 33 ambiguous clips and near-duplicate screening removed 5 duplicate clips, yielding the 1,084-clip audited corpus used here.)*
+*(The initial ETASR 2026 release contained 1,122 balanced clips on a fixed **80/20** split. Blind review removed 33 ambiguous clips and deduplication removed 5 duplicates, yielding this 1,084-clip corpus.)*
 
 ## Research Papers
 
@@ -146,17 +146,19 @@ The script reconstructs all **1,084 audited SCAD clips**, preserving their origi
 
 ## Audit and Benchmarking Code
 
-This repository also includes the audit utilities and reproducible training code for our follow-up video encoder study (currently in preparation):
+Code for our follow-up video encoder study (**SAVER**, under internal review):
 
-- **Audit summary:** All 1,122 initial clips were reviewed blindly across boundary frames and full playback (33 discarded, 1,089 retained with 100% binary agreement), standardized from legacy MPEG-4 Part 2 to H.264 High@L5.1 (0 NVDEC failures), and checked for near-duplicates (5 removed, 7 same-camera groups merged), producing 1,084 clips across 501 independent groups in a rotating 5-fold 60/20/20 split (`data_v2/manifests/scad_5fold.csv`).
-- **Codebase:** Locked YAML configs (`configs/models/`), frozen manifests (`data_v2/manifests/`), dataset/model/training library (`src/saver/`), audit and training CLIs (`tools/`), and analysis scripts (`analysis/`).
-- **Note:** Raw videos, trained checkpoints, logs, result tables, and manuscript files are excluded prior to publication.
+- **`configs/models/`**: Locked YAML configs for the 13 encoders.
+- **`data_v2/manifests/`**: Rotating 5-fold SCAD split (`scad_5fold.csv`) and external manifests.
+- **`src/saver/`, `tools/`, `analysis/`, `tests/`**: Training, audit/dedup, latency/bootstrap analysis, and pre-flight checks.
 
 ```bash
 pip install -r requirements.txt
 python tests/test_models_preflight.py
 python tools/train.py --model <config_name> --folds 0,1,2,3,4 --seed 42
 ```
+
+*Raw videos, checkpoints, logs, result tables, and manuscript files are excluded prior to publication.*
 
 ---
 
