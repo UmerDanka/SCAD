@@ -2,7 +2,9 @@
 
 **A curated benchmark for surveillance-based accident recognition.**
 
-SCAD combines footage from **CADP, SO-TAD, TU-DAT, and UCF-Crime** for binary **normal vs. accident/anomalous** video classification. It contains **1,122 balanced four-second clips** (561 per class), with fixed **train/validation/test splits of 778/112/232**. All clips are **30 FPS (120 frames)**, supporting reproducible comparisons across video recognition models.
+SCAD combines footage from **CADP, SO-TAD, TU-DAT, and UCF-Crime** for binary **normal vs. accident/anomalous** video classification. The audited release contains **1,084 four-second clips** (555 accident, 529 normal) across **501 independent source groups**, encoded at **30 FPS (120 frames)** in **H.264 High@L5.1** for reliable hardware decoding.
+
+*(The initial ETASR 2026 release contained 1,122 balanced clips on fixed 778/112/232 splits. Blind verification removed 33 ambiguous clips and near-duplicate screening removed 5 duplicate clips, yielding the 1,084-clip audited corpus used here.)*
 
 ## Research Papers
 
@@ -13,53 +15,9 @@ SCAD combines footage from **CADP, SO-TAD, TU-DAT, and UCF-Crime** for binary **
 
 ---
 
-## SAVER Video Encoder Benchmarking Framework
-
-This repository also hosts the unified, config-driven reproducibility codebase for the follow-up video encoder benchmarking study:
-
-- **`configs/models/`**: Locked YAML configurations for 13 end-to-end pretrained 3D video encoders across 6 modeling paradigms (`vjepa2_1_l`, `vjepa2_1_b`, `vjepa2_l`, `internvideo_next_l`, `internvideo_next_b`, `internvideo2_s`, `videomae_v1_l`, `videomae_v2_b`, `videomae_v2_s`, `mvitv2_s`, `videomamba_s`, `slowfast_r50`, `x3d_s`).
-- **`data_v2/manifests/`**: Frozen split manifests for source-grouped 5-fold cross-validation (`scad_5fold.csv`) and external evaluations (`accident_zeroshot.csv`, `dad_splits.csv`, `ccd_splits.csv`).
-- **`src/saver/`**: Shared configuration loader, dataset pipeline, model wrappers, training loop, and hardware-accelerated video decoding utilities.
-- **`tools/`**: Data audit, standardization, deduplication, blind verification dashboard, pre-trained encoder training CLI (`train.py`), and external evaluation scripts.
-- **`analysis/`**: Reproducible latency profiling, bootstrap statistical testing, base-rate analysis, cascade evaluation, and summary scripts.
-- **`tests/`**: Automated pre-flight model sanity checks (`test_models_preflight.py`).
-
-> **Pre-Release Note:** Raw video footage is excluded to comply with original dataset licenses. Experimental result tables, logs, trained checkpoints, and manuscript files are intentionally withheld until publication.
-
-### Quickstart (Encoder Benchmarking)
-
-```bash
-# 1. Install environment (Python >= 3.10, CUDA 12.x)
-pip install -r requirements.txt
-
-# 2. Optional: audit, standardize & verify splits
-python tools/audit_scad_raw.py
-python tools/standardize_scad.py
-python tools/dedup_scad.py
-python tools/dedup_accident.py
-python tools/prepare_accident.py
-python tools/dedup_dashcam.py
-
-# 3. Run pre-flight sanity checks across configured encoders
-python tests/test_models_preflight.py
-
-# 4. Train a configured encoder across all 5 source-grouped folds
-python tools/train.py --model <config_name> --folds 0,1,2,3,4 --seed 42
-
-# 5. External evaluation & analysis utilities
-python tools/eval_accident_zeroshot.py --models <model_list>
-python analysis/profile_latency.py
-python analysis/stats_bootstrap.py
-python analysis/base_rate.py
-python analysis/cascade.py
-python analysis/dashcam_summary.py
-```
-
----
-
 ## Reconstruct SCAD
 
-To respect the original dataset creators and their distribution terms, SCAD provides reconstruction code and manifests rather than redistributing video footage. Researchers can obtain the four source datasets directly from their respective providers and follow the steps below to reproduce SCAD with its original labels and splits.
+To respect the original dataset creators and their distribution terms, SCAD provides reconstruction code and manifests rather than redistributing video footage. Researchers can obtain the four source datasets directly from their respective providers and follow the steps below to reproduce SCAD with its verified labels and splits.
 
 Some downloads may take time depending on your connection, but we've kept the process straightforward and reproducible.
 
@@ -107,12 +65,11 @@ Original project: [GitHub](https://github.com/cccxy-299/so-tad) | Dataset: [Hugg
 
 **Duplicate note:** During the initial SCAD curation, `47_2.mp4` and `106_2.mp4` were identified as duplicates, and `47_2.mp4` was removed while `106_2.mp4` was retained. However, the available SO-TAD release subsequently removed source `106` as a duplicate of source `47`. Therefore, reconstruction uses source `47`, segment 2 (`47_2`), as a substitute for the retained `106_2.mp4` entry, preserving its original filename, label, and split. `47_1.mp4` remains unchanged.
 
-
 ### 4. CADP
 
 Project and access instructions: [CADP](https://ankitshah009.github.io/accident_forecasting_traffic_camera) | [Original JPEG frame collection](https://drive.google.com/drive/folders/1BRIv9h4c_zbqJ6Ye4rVyFSo3K20BQt_v)
 
-CADP provides numbered JPEG image sequences. The included **`manifests/cadp_include.txt`** selects only the **168 source folders** needed by SCAD.
+CADP provides numbered JPEG image sequences. The included **`manifests/cadp_include.txt`** selects only the **167 source folders** needed for the audited SCAD corpus.
 
 1. Read the CADP project's access instructions and [download rclone for Windows](https://rclone.org/downloads/). Extract the ZIP and open PowerShell in the folder containing `rclone.exe`.
 
@@ -138,7 +95,6 @@ The command downloads the selected source folders directly into `SCAD/CADP/`, wi
 
 Alternatively, researchers may download CADP to any local directory and move the resulting `CADP` folder into the cloned SCAD repository before running the reconstruction script. Access remains subject to the original dataset owner's permissions.
 
-
 ## Final Folder Layout
 
 Once downloaded, your cloned repository should look like:
@@ -148,34 +104,25 @@ SCAD/
 ├── README.md
 ├── requirements.txt
 ├── manifests/
-│   ├── scad_manifest.csv
-│   └── cadp_include.txt
+│   ├── scad_manifest.csv          # 1,084 audited SCAD clips
+│   └── cadp_include.txt           # 167 required CADP folders
 ├── scripts/
 │   └── reconstruct_scad.py
-├── configs/
-│   ├── base.yaml
-│   └── models/
+├── configs/                       # Locked encoder YAML configs
 ├── data_v2/
-│   └── manifests/
-├── src/
-│   └── saver/
-├── tools/
-├── analysis/
-├── tests/
-├── Positive_Vidoes/           # TU-DAT
-│   ├── v14.mov
-│   └── ...
-├── RoadAccidents/             # UCF-Crime
-│   ├── RoadAccidents013_x264.mp4
-│   └── ...
+│   └── manifests/                 # 5-fold SCAD & external split manifests
+├── src/saver/                     # Training, loading, and video I/O
+├── tools/                         # Audit, dedup, training, and evaluation CLIs
+├── analysis/                      # Latency, bootstrap, and summary scripts
+├── tests/                         # Pre-flight model sanity checks
+├── Positive_Vidoes/               # TU-DAT
+├── RoadAccidents/                 # UCF-Crime
 ├── SO-TAD/
 │   └── so_tad/
 │       ├── train/
 │       └── test/
 └── CADP/
     ├── 000002/
-    │   ├── 0.jpg
-    │   └── 1.jpg
     └── ...
 ```
 
@@ -187,17 +134,31 @@ From inside `SCAD`, run:
 python .\scripts\reconstruct_scad.py
 ```
 
-To regenerate existing clips:
+By default, clips are exported in **H.264 High@L5.1** (`libx264`, CRF 18, `slow`, `yuv420p`, `+faststart`) for native NVDEC decoding. Use `--codec mpeg4` for legacy MPEG-4 Part 2 output, or `--overwrite` to regenerate existing clips:
 
 ```powershell
-python .\scripts\reconstruct_scad.py --overwrite
+python .\scripts\reconstruct_scad.py --codec mpeg4 --overwrite
 ```
 
-The script reconstructs all **1,122 SCAD clips**, preserving their original filenames, labels, and dataset splits.
+The script reconstructs all **1,084 audited SCAD clips**, preserving their original filenames, labels, and dataset splits.
 
-All clips have been successfully reconstructed and verified through SSIM comparison or manual visual inspection. The public reconstruction script was also tested against the original SCAD reference, reproducing the same validation results.
+---
 
-**SCAD is ready for reproducible research and benchmarking.**
+## Audit and Benchmarking Code
+
+This repository also includes the audit utilities and reproducible training code for our follow-up video encoder study (currently in preparation):
+
+- **Audit summary:** All 1,122 initial clips were reviewed blindly across boundary frames and full playback (33 discarded, 1,089 retained with 100% binary agreement), standardized from legacy MPEG-4 Part 2 to H.264 High@L5.1 (0 NVDEC failures), and checked for near-duplicates (5 removed, 7 same-camera groups merged), producing 1,084 clips across 501 independent groups in a rotating 5-fold 60/20/20 split (`data_v2/manifests/scad_5fold.csv`).
+- **Codebase:** Locked YAML configs (`configs/models/`), frozen manifests (`data_v2/manifests/`), dataset/model/training library (`src/saver/`), audit and training CLIs (`tools/`), and analysis scripts (`analysis/`).
+- **Note:** Raw videos, trained checkpoints, logs, result tables, and manuscript files are excluded prior to publication.
+
+```bash
+pip install -r requirements.txt
+python tests/test_models_preflight.py
+python tools/train.py --model <config_name> --folds 0,1,2,3,4 --seed 42
+```
+
+---
 
 ## Use and Citation
 
@@ -277,6 +238,6 @@ We sincerely appreciate the researchers and institutions behind CADP, SO-TAD, TU
   booktitle = {2018 15th IEEE International Conference on Advanced Video and Signal Based Surveillance (AVSS)},
   pages     = {1--9},
   year      = {2018},
-  doi       = {10.1109/AVSS.2018.8639160}
+  doi     = {10.1109/AVSS.2018.8639160}
 }
 ```

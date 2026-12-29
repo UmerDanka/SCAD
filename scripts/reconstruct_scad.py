@@ -31,7 +31,7 @@ def metadata(path):
     return float(info['format']['duration']), frames
 
 
-def encode(output, input_args, vf, frames=None):
+def encode(output, input_args, vf, frames=None, codec='h264'):
     output.parent.mkdir(parents=True, exist_ok=True)
     tmp = output.with_name(output.stem + '.partial.mp4')
     tmp.unlink(missing_ok=True)
@@ -39,7 +39,12 @@ def encode(output, input_args, vf, frames=None):
             *input_args, '-an', '-vf', vf]
     if frames is not None:
         args += ['-frames:v', str(frames)]
-    args += ['-r', '30', '-fps_mode', 'cfr', '-c:v', 'mpeg4', '-q:v', '3',
+    if codec == 'h264':
+        vcodec_args = ['-c:v', 'libx264', '-profile:v', 'high', '-level', '5.1',
+                       '-crf', '18', '-preset', 'slow']
+    else:
+        vcodec_args = ['-c:v', 'mpeg4', '-q:v', '3']
+    args += ['-r', '30', '-fps_mode', 'cfr', *vcodec_args,
              '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(tmp)]
     try:
         call(args)
@@ -95,7 +100,7 @@ def retime_source(path, output, overwrite):
     return output
 
 
-def extract(source, output, index, overwrite):
+def extract(source, output, index, overwrite, codec='h264'):
     if output.exists() and not overwrite:
         duration, frames = metadata(output)
         if frames == 120 and abs(duration - 4) < 0.05:
@@ -108,7 +113,7 @@ def extract(source, output, index, overwrite):
     vf = ('trim=duration=4,setpts=PTS-STARTPTS,'
           'fps=30:start_time=0,tpad=stop_mode=clone:stop_duration=4,'
           'trim=duration=4,setpts=PTS-STARTPTS,format=yuv420p')
-    encode(output, ['-ss', f'{start:.6f}', '-i', source], vf, 120)
+    encode(output, ['-ss', f'{start:.6f}', '-i', source], vf, 120, codec=codec)
 
 
 def load_manifest(path):
@@ -144,6 +149,8 @@ def index_sources(root):
 def main():
     ap = argparse.ArgumentParser(description='Reconstruct SCAD from source datasets')
     ap.add_argument('--overwrite', action='store_true', help='Regenerate existing output clips')
+    ap.add_argument('--codec', choices=('h264', 'mpeg4'), default='h264',
+                    help='Output clip codec (default: h264 High@L5.1; use mpeg4 for legacy compatibility)')
     args = ap.parse_args()
     repo = Path(__file__).resolve().parents[1]
     root = repo
@@ -179,7 +186,7 @@ def main():
                     else:
                         processed[key] = matches[0]
             dest = output / Path(row['path'].replace('\\', '/'))
-            extract(processed[key], dest, index, args.overwrite)
+            extract(processed[key], dest, index, args.overwrite, codec=args.codec)
             successes[dataset] += 1
         except Exception as ex:
             failures.append((row['path'], str(ex)))
